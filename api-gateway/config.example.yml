@@ -1,0 +1,5 @@
+app:
+  env: local
+clients:
+  menu_client:
+    host: host.docker.internal # host where menu-service is running

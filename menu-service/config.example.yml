@@ -1,0 +1,13 @@
+app:
+  env: local # app environment
+postgres:
+  host: postgres # service name in docker-network
+  name: menu_db # database name
+  user: menu_service_app # db user name
+  ssl_mode: disable # ssl mode is not required in local docker-network
+s3:
+  protocol: http # protocol to access binary storage
+  region: us-east-1 # region (now may be arbitrary)
+  private_host: minio # service name in docker-network
+  public_host: localhost # host for data download
+  user: menu_service_app # storage user name

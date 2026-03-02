@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+name: menu-service
+
+services:
+   postgres:
+      image: postgres:16
+      environment:
+         POSTGRES_DB: menu_db
+         POSTGRES_USER: menu_service_app
+         POSTGRES_PASSWORD: ${DB_PASSWORD}
+      volumes:
+         - postgres_data:/var/lib/postgresql/data
+      networks:
+         - backend-network
+      healthcheck:
+         test: ["CMD-SHELL", "pg_isready -U menu_service_app -d menu_db"]
+         interval: 3s
+         timeout: 5s
+         retries: 10
+         start_period: 10s
+      restart: unless-stopped
+
+   minio:
+      image: minio/minio
+      environment:
+         MINIO_ROOT_USER: menu_service_app
+         MINIO_ROOT_PASSWORD: ${BINARY_PASSWORD}
+      ports:
+         - ${BINARY_WEB_IFACE_PORT}:${BINARY_WEB_IFACE_PORT} # web-interface for minio, just for local development
+         - ${BINARY_DOWNLOAD_PORT}:${BINARY_DOWNLOAD_PORT} # port for devices from local network to download data from host with URL
+      volumes:
+         - minio_data:/var/lib/minio/data
+      networks:
+         - backend-network
+      healthcheck:
+         test: ["CMD", "curl", "-f", "http://localhost:${BINARY_DOWNLOAD_PORT}/minio/health/live"]
+         interval: 3s
+         timeout: 5s
+         retries: 10
+         start_period: 10s
+      command: server /var/lib/minio/data --console-address :${BINARY_WEB_IFACE_PORT}
+      restart: unless-stopped
+
+   menu-service:
+      image: menu-service
+      build:
+         context: ..
+         dockerfile: menu-service/Dockerfile
+      environment:
+         - DB_PASSWORD=${DB_PASSWORD}
+         - BINARY_PASSWORD=${BINARY_PASSWORD}
+         - CONFIG_PATH=${CONFIG_PATH}
+         - MENU_SERVICE_PUBLIC_PORT=${MENU_SERVICE_PUBLIC_PORT}
+         - DB_PRIVATE_PORT=${DB_PRIVATE_PORT}
+         - BINARY_DOWNLOAD_PORT=${BINARY_DOWNLOAD_PORT}
+      networks:
+         - backend-network
+      depends_on:
+         postgres:
+            condition: service_healthy
+         minio:
+            condition: service_healthy
+      restart: unless-stopped
+
+volumes:
+   postgres_data:
+   minio_data:
+
+networks:
+   backend-network:
+      external: true

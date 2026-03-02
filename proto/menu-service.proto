@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package menu;
+
+option go_package = "./pb/menu";
+
+message MenuCategory {
+  string category_id = 1;
+  string name = 2;
+}
+
+message MenuItemSize {
+  string size_id = 1;
+  string size_name = 2;
+  int32 volume = 3;
+  string price_diff = 4;
+}
+
+message MenuItem {
+  string menu_item_id = 1;
+  string cafe_id = 2;
+  string name = 3;
+  MenuCategory category = 4;
+  string base_price = 5;
+  int32 base_volume = 6;
+  repeated MenuItemSize sizes = 7;
+  string image_url = 8;
+  string base_image_url = 9;
+}
+
+message MenuItemUpload {
+  string cafe_id = 1;
+  string name = 2;
+  string category = 3;
+  string base_price = 4;
+  int32 base_volume = 5;
+  repeated MenuItemSize extra_sizes = 6;
+  bytes photo = 7;
+}
+
+message ToppingUpload {
+  string category_id = 1;
+  string name = 2;
+  string subcategory = 3;
+  string extra_price = 4;
+}
+
+message Topping {
+  string topping_id = 1;
+  string image_url = 2;
+  string name = 3;
+  string extra_price = 4; 
+}
+
+message ToppingList {
+  repeated Topping toppings = 1;  
+}
+
+message ToppingSubcategoryMap {
+  map<string, ToppingList> subcategory_map = 1;
+}
+
+message GetMenuRequest {
+  string cafe_id = 1;
+}
+
+message GetMenuItemByIDRequest {
+  string item_id = 1;
+}
+
+message GetToppingByIDRequest {
+  string topping_id = 1;
+}
+
+message GetSizeByIDRequest {
+  string size_id = 1;
+}
+
+message GetCategoriesRequest {
+  string cafe_id = 1;
+}
+
+message GetToppingsRequest {
+  string cafe_id = 1;
+}
+
+message CreateMenuItemRequest {
+  MenuItemUpload item = 1;
+}
+
+message CreateMenuItemResponse {
+  string item_id = 1;
+}
+
+message GetMenuResponse {
+  repeated MenuItem items = 1;
+}
+
+message GetMenuItemByIDResponse {
+  MenuItem item = 1;
+}
+
+message GetCategoriesResponse {
+  repeated MenuCategory categories = 1;
+}
+
+message CreateToppingRequest {
+  ToppingUpload topping = 1;
+}
+
+message CreateToppingResponse {
+  string topping_id = 1;
+}
+
+message GetToppingsResponse {
+  map<string, ToppingSubcategoryMap> toppings = 1;
+}
+
+message GetToppingByIDResponse {
+  Topping topping = 1;
+}
+
+message GetSizeByIDResponse {
+  MenuItemSize size = 1;
+}
+
+message CafeUpload {
+  string name = 1;
+  string address = 2;
+}
+
+message CreateCafeRequest {
+  CafeUpload cafe = 1;
+}
+
+message CreateCafeResponse {
+  string cafe_id = 1;
+}
+
+service MenuService {
+  // menu section
+  rpc GetMenu(GetMenuRequest) returns (GetMenuResponse);
+  rpc GetMenuItemByID(GetMenuItemByIDRequest) returns (GetMenuItemByIDResponse);
+  rpc GetToppingByID(GetToppingByIDRequest) returns (GetToppingByIDResponse);
+  rpc GetSizeByID(GetSizeByIDRequest) returns (GetSizeByIDResponse);
+  rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse);
+  rpc GetToppings(GetToppingsRequest) returns (GetToppingsResponse);
+  rpc CreateMenuItem(CreateMenuItemRequest) returns (CreateMenuItemResponse);
+  rpc CreateTopping(CreateToppingRequest) returns (CreateToppingResponse);
+
+  // cafes section
+  rpc CreateCafe(CreateCafeRequest) returns (CreateCafeResponse);
+}

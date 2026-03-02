@@ -1,0 +1,13 @@
+app:
+  env: local
+postgres:
+  host: order-postgres
+  name: order_db
+  user: order_service_app
+  ssl_mode: disable
+redis:
+  host: order-redis
+  db: 0
+clients:
+  menu_client:
+    host: menu-service

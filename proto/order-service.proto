@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package order;
+
+option go_package = "./pb/order";
+
+message Topping {
+    string topping_id = 1;
+    int32 portion = 2;
+}
+
+message Position {
+    string item_id = 1;
+    repeated Topping toppings = 2;
+    string size_id = 3;
+    int32 quantity = 4;
+}
+
+message CreateOrderRequest {
+    string idempotency_key = 1;
+    string user_id = 2;
+    string cafe_id = 3;
+    repeated Position positions = 4;
+}
+
+message CreateOrderResponse {
+    string order_id = 1;
+}
+
+service OrderService {
+    rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+}

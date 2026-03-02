@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package common.errors;
+
+option go_package = "./pb/errors";
+
+enum ErrorGroup {
+    UNKNOWN = 0;
+    VALIDATION = 1;
+    REQUEST_TIMEOUT = 2;
+    INTERNAL = 3;
+}
+
+message ServiceError {
+    ErrorGroup group = 1;
+    string message = 2;
+    map<string,string> meta = 3;
+}

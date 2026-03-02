@@ -1,0 +1,302 @@
+openapi: '3.0.3'
+info:
+  title: DB microservice API
+  version: '1.0'
+  description: API to access some data from storage
+
+servers:
+  - url: http://localhost:8080
+    description: Local host for develop
+
+paths:
+  /cafes/all:
+    get:
+      tags:
+        - AllCafes
+      summary: get full list of cafes
+      description: returns list of cafe objects
+      responses:
+        '200':
+          description: full list of cafes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cafe'
+        '500':
+          description: internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorInternalError'
+
+  /{cafe_id}/menu/full:
+    get:
+      tags:
+        - Menu
+      summary: get menu of exact cafe
+      description: returns menu of exact cafe
+      parameters:
+        - name: cafe_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the cafe
+      responses:
+        '200':
+          description: menu retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MenuItem'
+        '400':
+          description: invalid cafe ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorIncorrectID'
+        '500':
+          description: internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorInternalError'
+
+  /{cafe_id}/menu/categories:
+    get:
+      tags:
+        - Categories
+      summary: get menu categories of exact cafe
+      description: returns menu categories of exact cafe
+      parameters:
+        - name: cafe_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the cafe
+      responses:
+        '200':
+          description: categories retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MenuCategory'
+        '400':
+          description: invalid cafe ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorIncorrectID'
+        '500':
+          description: internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorInternalError'
+
+  /{cafe_id}/menu/categories/toppings:
+    get:
+      tags:
+        - Categories with toppings
+      summary: get map with categories and relevant toppings
+      description: returns map with category as key and map[subcategory]topping in value
+      parameters:
+        - name: cafe_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the cafe
+      responses:
+        '200':
+          description: toppings map retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  additionalProperties:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Topping"
+                example:
+                  "drinks":
+                    - "milk":
+                      - name: Almond milk
+                        extra_price: 49.99
+                        image_url: "https://example.com/images/almond_milk.jpg"
+                      - name: Banana milk
+                        extra_price: 79.99
+                        image_url: "https://example.com/images/banana_milk.jpg"
+                    - "syrop":
+                      - name: Chocolate syrop
+                        extra_price: 49.99
+                        image_url: "https://example.com/images/choco_syrop.jpg"
+                      - name: Mint syrop
+                        extra_price: 79.99
+                        image_url: "https://example.com/images/mint_syrop.jpg"
+        '400':
+          description: invalid cafe ID format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorIncorrectID'
+        '500':
+          description: internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorInternalError'
+
+components:
+  schemas:
+    Cafe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+        name:
+          type: string
+          example: "Cafe Name"
+        address:
+          type: string
+          example: "Moscow, Example street, 1"
+      required:
+        - id
+        - name
+        - address
+
+    MenuItem:
+      type: object
+      properties:
+        menu_item_id:
+          type: string
+          format: uuid
+          description: menu item ID
+        cafe_id:
+          type: string
+          format: uuid
+          description: cafe ID
+        name:
+          type: string
+          example: "Lavender Raf"
+        category: 
+          $ref: '#/components/schemas/MenuCategory'
+        base_price:
+          type: string
+          format: decimal
+          example: "120.50"
+          description: price as a decimal string
+        sizes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItemSize'
+        image_url:
+          type: string
+          format: uri
+          example: "https://example.com/images/lavender_raf.jpg"
+        base_image_url:
+          type: string
+          example: "https://example.com/images/lavender_raf.jpg"
+      required:
+        - menu_item_id
+        - cafe_id
+        - name
+        - category
+        - base_price
+        - sizes
+        - image_url
+
+    MenuCategory:
+      type: object
+      properties:
+        category_id:
+          type: string
+          format: uuid
+          description: category ID
+        name:
+          type: string
+          example: "drinks"
+      required:
+        - category_id
+        - name
+
+    MenuItemSize:
+      type: object
+      properties:
+        size_id:
+          type: string
+          format: uuid
+          description: menu item size ID
+        name:
+          type: string
+          example: "Large"
+        volume:
+          description: volume of menu position in ml
+          type: integer
+          example: "300"
+        price_diff:
+          description: price changes for this volume
+          type: string
+          format: decimal
+          example: "-49.99"
+      required:
+        - size_id
+        - name
+        - volume
+        - price_difference
+
+    Topping:
+      type: object
+      properties:
+        topping_id:
+          type: string
+          format: uuid
+          description: topping ID
+        name:
+          type: string
+          example: "Caramel"
+        extra_price:
+          type: string
+          format: decimal
+          example: "49.99"
+        image_url:
+          type: string
+          format: uri
+          example: "https://example.com/images/caramel.jpg"
+      required:
+        - topping_id
+        - name
+        - extra_price
+        - image_url
+
+    ErrorInternalError:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "internal server error"
+      required:
+        - error
+
+    ErrorIncorrectID:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "incorrect cafe ID format"
+      required:
+        - error

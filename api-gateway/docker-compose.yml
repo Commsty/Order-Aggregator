@@ -1,0 +1,22 @@
+name: api-gateway
+
+services:
+  api-gateway:
+    image: api-gateway
+    build:
+      context: ..
+      dockerfile: ./api-gateway/Dockerfile
+    environment:
+      - CONFIG_PATH=${CONFIG_PATH}
+      - API_GATEWAY_PORT=${API_GATEWAY_PORT}
+      - MENU_CLIENT_PORT=${MENU_CLIENT_PORT}
+      - ORDER_CLIENT_PORT=${ORDER_CLIENT_PORT}
+    ports:
+      - ${API_GATEWAY_PORT}:${API_GATEWAY_PORT}
+    networks:
+      - backend-network
+    restart: unless-stopped
+
+networks:
+  backend-network:
+    external: true
